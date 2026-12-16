@@ -1,0 +1,34 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# HOLO Jewelry chạy trên VPS: Caddy (HTTPS tự động) -> máy chủ HOLO Jewelry. Cấu hình trong file .env cạnh file này.
+# Chạy:      docker compose up -d
+# Mã khởi tạo lần đầu:  docker compose logs jewelry
+# Cập nhật:  docker compose pull && docker compose up -d
+services:
+  jewelry:
+    image: ghcr.io/sondv18/holo_jewelry:${JW_VERSION:-2}
+    restart: unless-stopped
+    environment:
+      JW_PUBLIC_HOSTS: ${JW_DOMAIN:?Khai báo JW_DOMAIN trong file .env}
+      JW_EXTERNAL_BACKUP_DIR: /backup-ext
+      TZ: ${TZ:-Asia/Ho_Chi_Minh}
+    volumes:
+      - ./data:/data
+      - ./backup-ext:/backup-ext
+    # Không mở cổng máy chủ ra ngoài: chỉ Caddy truy cập được qua mạng nội bộ Docker.
+    expose:
+      - "48250"
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      - jewelry
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      JW_DOMAIN: ${JW_DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./caddy-data:/data
+      - ./caddy-config:/config
