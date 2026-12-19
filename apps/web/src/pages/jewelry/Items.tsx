@@ -58,14 +58,14 @@ export default function JewelryItems() {
               </Button>
             )}
             {can('jewelry.stock') && (
-              <Button onClick={() => setEdit({ kind: 'jewelry', goldTypeId: types.data?.[2]?.id ?? '', grossWeightLy: null, stoneWeightLy: 0, laborMinor: 0, stonePriceMinor: 0, costMinor: 0 })}>
+              <Button data-tour="items-add" onClick={() => setEdit({ kind: 'jewelry', goldTypeId: types.data?.[2]?.id ?? '', grossWeightLy: null, stoneWeightLy: 0, laborMinor: 0, stonePriceMinor: 0, costMinor: 0 })}>
                 <Plus size={16} /> {t('Nhập món mới')}
               </Button>
             )}
           </>
         }
       />
-      <div className="mb-3 flex flex-wrap gap-2">
+      <div data-tour="items-filter" className="mb-3 flex flex-wrap gap-2">
         <Input className="w-64" placeholder={t('Tìm mã, tên món…')} value={q} onChange={(e) => (setQ(e.target.value), setOffset(0))} />
         <Select className="w-40" value={status} onChange={(e) => (setStatus(e.target.value), setOffset(0))}>
           <option value="all">{t('Mọi trạng thái')}</option>
@@ -92,6 +92,7 @@ export default function JewelryItems() {
           ))}
         </Select>
       </div>
+      <div data-tour="items-list">
       <Table
         rows={list.data?.items ?? []}
         rowKey={(r: any) => r.id}
@@ -113,6 +114,7 @@ export default function JewelryItems() {
           { key: 'st', header: t('Trạng thái'), render: (r: any) => <Badge color={r.status === 'in_stock' ? 'green' : r.status === 'sold' ? 'blue' : 'slate'}>{t(STATUS_LABEL[r.status] ?? r.status)}</Badge> },
         ]}
       />
+      </div>
       <Pager total={list.data?.total ?? 0} limit={LIMIT} offset={offset} onChange={setOffset} />
       {view && <ItemView id={view} onClose={() => setView(null)} onEdit={(it) => (setView(null), setEdit({ ...it }))} onPrint={(id) => printTags([id])} onChanged={refresh} />}
       {edit && <ItemEdit value={edit} types={types.data ?? []} cats={cats.data ?? []} onClose={() => setEdit(null)} onSaved={() => (setEdit(null), refresh())} />}
@@ -267,7 +269,7 @@ function ItemEdit({ value, types, cats, onClose, onSaved }: { value: any; types:
         </Button>
       }
     >
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div data-tour="item-form" className="grid gap-3 sm:grid-cols-3">
         <Field label={t('Mã món (tem)')} hint={isNew ? t('Bỏ trống để tự sinh') : undefined}>
           <Input value={e.code ?? ''} onChange={(x) => setE({ ...e, code: x.target.value.toUpperCase() })} />
         </Field>

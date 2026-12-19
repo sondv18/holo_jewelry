@@ -6,6 +6,7 @@ import { money, qty } from '../lib/format.ts';
 import { useApp } from '../lib/store.ts';
 import { t, tMsg } from '../lib/i18n.ts';
 import { Alert, Badge, Card, Loading, PageHeader, Stat } from '../components/ui.tsx';
+import { OnboardingChecklist } from '../onboarding/index.ts';
 import { TXN_KIND_LABEL, W } from '../components/Weight.tsx';
 
 /** Bảng giá hiện hành + số liệu quầy vàng hôm nay. */
@@ -18,7 +19,7 @@ function GoldToday() {
   const boughtLy = p?.buybacks.reduce((a: number, s: any) => a + s.goldWeightLy, 0) ?? 0;
   const paid = p?.buybacks.reduce((a: number, s: any) => a + s.amountMinor, 0) ?? 0;
   return (
-    <div className="mb-4 grid gap-4 lg:grid-cols-[1fr_2fr]">
+    <div data-tour="dash-gold" className="mb-4 grid gap-4 lg:grid-cols-[1fr_2fr]">
       <Card title={t('Giá vàng hiện hành (đồng / chỉ)')} actions={<Link className="text-sm text-brand-700 underline" to="/gold-prices">{t('Bảng giá')}</Link>}>
         <table className="w-full text-sm">
           <thead>
@@ -62,6 +63,7 @@ export default function Dashboard() {
   return (
     <div>
       <PageHeader title={t('Xin chào, {name}', { name: me.user.fullName })}>{t('Tổng quan hoạt động hôm nay')}</PageHeader>
+      <OnboardingChecklist />
       <div className="mb-4 space-y-2">
         {info.data?.backup?.externalWarning && can('backup.create') && (
           <Alert kind="warn">

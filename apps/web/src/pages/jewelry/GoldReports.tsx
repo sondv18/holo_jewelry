@@ -17,6 +17,7 @@ export default function GoldReports() {
   return (
     <div>
       <PageHeader title={t('Sổ vàng & báo cáo')} />
+      <div data-tour="ledger-tabs">
       <Tabs
         value={tab}
         onChange={setTab}
@@ -26,7 +27,8 @@ export default function GoldReports() {
           ...(can('reports.view') ? [{ value: 'profit' as const, label: t('Lãi gộp') }] : []),
         ]}
       />
-      <div className="mt-3">
+      </div>
+      <div data-tour="ledger-body" className="mt-3">
         {tab === 'stock' && <Stock />}
         {tab === 'ledger' && <Ledger />}
         {tab === 'profit' && <Profit />}

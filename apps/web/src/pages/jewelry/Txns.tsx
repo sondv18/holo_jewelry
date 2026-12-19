@@ -32,7 +32,7 @@ export default function JewelryTxns() {
           )
         }
       />
-      <div className="mb-3 flex flex-wrap items-end gap-2">
+      <div data-tour="txns-filter" className="mb-3 flex flex-wrap items-end gap-2">
         <DateRange value={range} onChange={setRange} />
         <Input className="w-60" placeholder={t('Số phiếu, khách, SĐT, mã món…')} value={q} onChange={(e) => setQ(e.target.value)} />
         <Select className="w-36" value={kind} onChange={(e) => setKind(e.target.value)}>
@@ -44,6 +44,7 @@ export default function JewelryTxns() {
           ))}
         </Select>
       </div>
+      <div data-tour="txns-list">
       <Table
         rows={list.data ?? []}
         rowKey={(r) => r.id}
@@ -60,6 +61,7 @@ export default function JewelryTxns() {
           { key: 's', header: '', render: (r) => (r.status === 'voided' ? <Badge color="red">{t('Đã hủy')}</Badge> : null) },
         ]}
       />
+      </div>
       {view && <TxnView id={view} onClose={() => setView(null)} />}
     </div>
   );

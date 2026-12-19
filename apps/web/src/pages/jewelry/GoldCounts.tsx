@@ -33,7 +33,7 @@ export default function GoldCounts() {
         title={t('Kiểm kê vàng')}
         actions={
           can('inventory.count') && (
-            <Button onClick={() => void create()}>
+            <Button data-tour="counts-new" onClick={() => void create()}>
               <Plus size={16} /> {t('Tạo phiếu kiểm kê')}
             </Button>
           )

@@ -52,17 +52,18 @@ export default function GoldPrices() {
         title={t('Bảng giá vàng')}
         actions={
           <>
-            <Button variant="secondary" onClick={() => setShow(true)}>
+            <Button data-tour="gold-display" variant="secondary" onClick={() => setShow(true)}>
               <Maximize2 size={16} /> {t('Màn hình bảng giá')}
             </Button>
             {can('gold.price') && (
-              <Button onClick={openEdit}>
+              <Button data-tour="gold-update" onClick={openEdit}>
                 <RefreshCw size={16} /> {t('Cập nhật giá')}
               </Button>
             )}
           </>
         }
       />
+      <div data-tour="gold-tabs">
       <Tabs
         value={tab}
         onChange={setTab}
@@ -72,11 +73,12 @@ export default function GoldPrices() {
           { value: 'types', label: t('Tuổi vàng') },
         ]}
       />
+      </div>
       <div className="mt-3">
         {tab === 'board' && (
           <>
             <Alert kind="info">{t('Giá tính theo một chỉ (3,75 g). Giá trong phần mềm do cửa hàng tự nhập, không phải nguồn giá vàng chính thức.')}</Alert>
-            <div className="mt-3">
+            <div data-tour="gold-board" className="mt-3">
               <Table
                 rows={board.data ?? []}
                 rowKey={(r) => r.goldType.id}
@@ -106,7 +108,7 @@ export default function GoldPrices() {
           size="lg"
           onClose={() => setEdit(null)}
           title={t('Cập nhật bảng giá')}
-          footer={<Button onClick={() => void save()}>{t('Lưu bảng giá')}</Button>}
+          footer={<Button data-tour="gold-save" onClick={() => void save()}>{t('Lưu bảng giá')}</Button>}
         >
           <div className="space-y-3">
             <table className="w-full text-sm">

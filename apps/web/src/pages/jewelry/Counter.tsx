@@ -165,7 +165,7 @@ export default function Counter() {
       {noShift && (
         <Alert kind="warn">
           {t('Chưa mở ca. Mở ca trước khi giao dịch.')}{' '}
-          <Link className="font-semibold underline" to="/shifts">
+          <Link data-tour="counter-open-shift" className="font-semibold underline" to="/shifts">
             {t('Mở ca')}
           </Link>
         </Alert>
@@ -174,7 +174,7 @@ export default function Counter() {
         <div className="space-y-4">
           {can('jewelry.sell') && (
             <Card title={<span className="flex items-center gap-2"><ArrowUpRight size={18} className="text-emerald-600" /> {t('Bán ra')}</span>}>
-              <div className="mb-3 flex gap-2">
+              <div data-tour="counter-scan" className="mb-3 flex gap-2">
                 <Input
                   ref={scanRef}
                   autoFocus
@@ -244,6 +244,7 @@ export default function Counter() {
           )}
 
           {can('jewelry.buyback') && (
+            <div data-tour="counter-buyback">
             <Card
               title={<span className="flex items-center gap-2"><ArrowDownLeft size={18} className="text-amber-600" /> {t('Mua lại vàng của khách')}</span>}
               actions={
@@ -318,10 +319,12 @@ export default function Counter() {
                 );
               })}
             </Card>
+            </div>
           )}
         </div>
 
         <div className="space-y-4">
+          <div data-tour="counter-customer">
           <Card title={t('Khách hàng')}>
             <div className="space-y-2">
               <Field label={buys.length ? t('Họ tên *') : t('Họ tên')}>
@@ -337,6 +340,8 @@ export default function Counter() {
               )}
             </div>
           </Card>
+          </div>
+          <div data-tour="counter-pay">
           <Card title={t('Thanh toán')}>
             <div className="space-y-2 text-sm">
               <Row l={t('Tổng bán')} r={money(calc.sellTotal)} />
@@ -374,6 +379,7 @@ export default function Counter() {
               )}
             </div>
           </Card>
+          </div>
         </div>
       </div>
       {done && (
