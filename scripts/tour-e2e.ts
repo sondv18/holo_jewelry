@@ -8,7 +8,7 @@
 //
 // Cách chạy (Node 26 chạy thẳng file .ts):
 //   POS_E2E_URL=http://127.0.0.1:47871 POS_E2E_USER=chu POS_E2E_PASS=... \
-//   [POS_E2E_USER2=thungan POS_E2E_PASS2=...] [POS_E2E_SHOTS=thu-muc-anh] [POS_E2E_BROWSER=msedge|chrome|<đường dẫn exe>] \
+//   [POS_E2E_USER2=thungan POS_E2E_PASS2=...] [POS_E2E_USER3=kiemdinh POS_E2E_PASS3=...] [POS_E2E_SHOTS=thu-muc-anh] [POS_E2E_BROWSER=msedge|chrome|<đường dẫn exe>] \
 //   node scripts/tour-e2e.ts
 import fs from 'node:fs';
 import path from 'node:path';
@@ -21,6 +21,7 @@ const SHOTS = process.env.POS_E2E_SHOTS ?? '';
 const accounts = [
   { user: process.env.POS_E2E_USER, pass: process.env.POS_E2E_PASS },
   { user: process.env.POS_E2E_USER2, pass: process.env.POS_E2E_PASS2 },
+  { user: process.env.POS_E2E_USER3, pass: process.env.POS_E2E_PASS3 },
 ].filter((a): a is { user: string; pass: string } => !!a.user && !!a.pass);
 if (!accounts.length) {
   console.error('Cần POS_E2E_USER và POS_E2E_PASS (tài khoản thử).');
@@ -70,7 +71,7 @@ async function login(ctx: BrowserContext, user: string, pass: string) {
 
 /** Đánh dấu đã xem tour Chào mừng + đang ở phiên bản hiện tại để không tự bật tour khi kiểm tra. */
 async function quietOnboarding(ctx: BrowserContext, storeId: string, userId: string) {
-  const key = `holo.onb.v1:pos:${storeId}:${userId}`;
+  const key = `holo.onb.v1:jewelry:${storeId}:${userId}`;
   await ctx.addInitScript(
     ([k]) => {
       if (sessionStorage.getItem('e2e-init')) return;
@@ -278,7 +279,7 @@ try {
   if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
   for (const acc of accounts) {
     for (const vp of VIEWPORTS) {
-      const ctx = await browser.newContext({ ...vp.opts, locale: 'vi-VN' });
+      const ctx = await browser.newContext({ ...vp.opts, locale: 'vi-VN', timezoneId: 'Asia/Ho_Chi_Minh' });
       const me = await login(ctx, acc.user, acc.pass);
       await quietOnboarding(ctx, me.store.id, me.user.id);
       const page = await ctx.newPage();
