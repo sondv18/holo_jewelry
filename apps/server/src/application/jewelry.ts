@@ -3,6 +3,7 @@
 // sổ vàng nhập xuất (ly), kiểm kê theo trọng lượng. Mã BR tham chiếu docs/02-dac-ta.md.
 import {
   DEFAULT_GOLD_TYPES,
+  businessDate,
   GoldError,
   buyQuote,
   goldWeight,
@@ -1032,6 +1033,44 @@ export function shiftJewelryCash(ctx: AppContext, shiftId: string) {
 }
 
 /** Tồn kho theo tuổi vàng, định giá theo giá mua vào / bán ra hiện hành. */
+/** Tổng quan quầy vàng: doanh thu bán 7 ngày, tiền thu theo hình thức hôm nay, giao dịch gần đây. */
+export function goldDashboard(ctx: AppContext, todayFrom: number, todayTo: number) {
+  const tz = ctx.tz();
+  const from = todayFrom - 6 * 86400_000;
+  const rows = ctx.db.all<Row>(
+    "SELECT created_at, sell_total_minor - discount_minor AS sell, buy_total_minor AS buy FROM jw_txns WHERE store_id = ? AND status = 'completed' AND created_at >= ? AND created_at < ?",
+    ctx.storeId(),
+    from,
+    todayTo,
+  );
+  const days = new Map<string, { sell: number; buy: number; n: number }>();
+  for (let t = from + 12 * 3600_000; t < todayTo; t += 86400_000) days.set(businessDate(t, tz), { sell: 0, buy: 0, n: 0 });
+  for (const r of rows) {
+    const d = days.get(businessDate(r.created_at as number, tz));
+    if (!d) continue;
+    d.sell += r.sell as number;
+    d.buy += r.buy as number;
+    d.n += 1;
+  }
+  const last7 = [...days.entries()].map(([k, v]) => ({ key: k, label: `${k.slice(6, 8)}/${k.slice(4, 6)}`, netMinor: v.sell, buyMinor: v.buy, txns: v.n }));
+  const byPayment: Record<string, number> = {};
+  for (const r of ctx.db.all<Row>(
+    `SELECT p.method, SUM(CASE WHEN p.direction = 'in' THEN p.amount_minor ELSE 0 END) AS a FROM jw_payments p JOIN jw_txns t ON t.id = p.txn_id
+     WHERE t.store_id = ? AND p.paid_at >= ? AND p.paid_at < ? GROUP BY p.method`,
+    ctx.storeId(),
+    todayFrom,
+    todayTo,
+  ))
+    if ((r.a as number) > 0) byPayment[r.method as string] = r.a as number;
+  const recent = ctx.db
+    .all<Row>(
+      "SELECT id, doc_no, kind, customer_name, net_minor, created_at FROM jw_txns WHERE store_id = ? AND status = 'completed' ORDER BY created_at DESC LIMIT 6",
+      ctx.storeId(),
+    )
+    .map((r) => ({ id: r.id as string, docNo: r.doc_no as string, kind: r.kind as string, customerName: (r.customer_name as string | null) ?? null, netMinor: r.net_minor as number, createdAt: r.created_at as number }));
+  return { last7, byPayment, recent };
+}
+
 export function stockSummary(ctx: AppContext) {
   const rows = ctx.db.all<Row>(
     `SELECT g.id, g.code, g.name, i.kind, COUNT(i.id) AS n, COALESCE(SUM(i.gold_weight_ly),0) AS gold_ly, COALESCE(SUM(i.gross_weight_ly),0) AS gross_ly,

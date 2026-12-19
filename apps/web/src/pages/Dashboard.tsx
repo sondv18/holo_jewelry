@@ -5,8 +5,8 @@ import { api } from '../lib/api.ts';
 import { money, qty } from '../lib/format.ts';
 import { useApp } from '../lib/store.ts';
 import { t, tMsg } from '../lib/i18n.ts';
-import { Alert, Card, Loading, PageHeader, Stat } from '../components/ui.tsx';
-import { W } from '../components/Weight.tsx';
+import { Alert, Badge, Card, Loading, PageHeader, Stat } from '../components/ui.tsx';
+import { TXN_KIND_LABEL, W } from '../components/Weight.tsx';
 
 /** Bảng giá hiện hành + số liệu quầy vàng hôm nay. */
 function GoldToday() {
@@ -97,17 +97,41 @@ export default function Dashboard() {
         </Card>
       ) : (
         <div className="space-y-4">
+          {d.gold && (
+            <div className="grid gap-4 lg:grid-cols-2">
+              <Card title={t('Doanh thu bán vàng 7 ngày')}>
+                <Bars rows={d.gold.last7} />
+              </Card>
+              <Card title={t('Giao dịch vàng gần đây')} actions={<Link className="text-sm text-brand-700 underline" to="/jw-txns">{t('Xem tất cả')}</Link>}>
+                {d.gold.recent.length === 0 ? (
+                  <div className="text-sm text-slate-400">{t('Chưa có giao dịch')}</div>
+                ) : (
+                  <table className="w-full text-sm">
+                    <tbody>
+                      {d.gold.recent.map((r: any) => (
+                        <tr key={r.id} className="border-b border-slate-100">
+                          <td className="py-1.5 tabular text-slate-500">{r.docNo}</td>
+                          <td>
+                            <Badge color={r.kind === 'sale' ? 'green' : r.kind === 'buyback' ? 'amber' : 'blue'}>{t(TXN_KIND_LABEL[r.kind] ?? r.kind)}</Badge>
+                          </td>
+                          <td className="truncate">{r.customerName ?? ''}</td>
+                          <td className={`text-right font-semibold tabular ${r.netMinor < 0 ? 'text-red-600' : ''}`}>{money(r.netMinor)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                )}
+              </Card>
+            </div>
+          )}
           <div className="grid grid-cols-2 gap-2 lg:gap-4 lg:grid-cols-4">
             <Stat label={t('Doanh thu phụ kiện hôm nay')} value={money(d.today.netMinor)} sub={t('{orders} đơn · giảm giá {discount}', { orders: d.today.orders, discount: money(d.today.discountMinor) })} />
             <Stat label={t('Lãi gộp phụ kiện hôm nay')} value={money(d.today.grossProfitMinor)} sub={t('Giá vốn {amount}', { amount: money(d.today.cogsMinor) })} tone="green" />
             <Stat label={t('Bán ghi nợ hôm nay')} value={money(d.today.debtSoldMinor)} sub={t('Tổng nợ khách: {amount}', { amount: money(d.debtTotalMinor) })} />
             <Stat label={t('Đơn hủy hôm nay')} value={d.today.voidedCount} sub={money(d.today.voidedTotalMinor)} tone={d.today.voidedCount ? 'red' : undefined} />
           </div>
-          <div className="grid gap-4 lg:grid-cols-2">
-            <Card title={t('Doanh thu 7 ngày')}>
-              <Bars rows={d.last7} />
-            </Card>
-            <Card title={t('Bán chạy hôm nay')}>
+          <div className="grid gap-4 lg:grid-cols-3">
+            <Card title={t('Phụ kiện bán chạy hôm nay')}>
               {d.top.length === 0 ? (
                 <div className="text-sm text-slate-400">{t('Chưa có đơn hàng')}</div>
               ) : (
@@ -124,18 +148,18 @@ export default function Dashboard() {
                 </table>
               )}
             </Card>
-            <Card title={t('Theo hình thức thanh toán')}>
+            <Card title={t('Tiền thu hôm nay theo hình thức')}>
               <div className="space-y-1 text-sm">
-                {Object.entries(d.today.byPayment as Record<string, number>).map(([k, v]) => (
+                {Object.entries(mergePay(d.today.byPayment, d.gold?.byPayment)).map(([k, v]) => (
                   <div key={k} className="flex justify-between">
                     <span>{t(({ cash: 'Tiền mặt', bank_transfer: 'Chuyển khoản', card: 'Thẻ' } as Record<string, string>)[k] ?? k)}</span>
                     <span className="tabular">{money(v)}</span>
                   </div>
                 ))}
-                {!Object.keys(d.today.byPayment).length && <div className="text-slate-400">{t('Chưa có')}</div>}
+                {!Object.keys(mergePay(d.today.byPayment, d.gold?.byPayment)).length && <div className="text-slate-400">{t('Chưa có')}</div>}
               </div>
             </Card>
-            <Card title={t('Sắp hết / hết hàng')}>
+            <Card title={t('Phụ kiện sắp hết')}>
               {d.low.length === 0 ? (
                 <div className="text-sm text-slate-400">{t('Không có mặt hàng nào hết tồn')}</div>
               ) : (
@@ -158,13 +182,19 @@ export default function Dashboard() {
   );
 }
 
+function mergePay(a: Record<string, number> = {}, b: Record<string, number> = {}) {
+  const r: Record<string, number> = { ...a };
+  for (const [k, v] of Object.entries(b)) r[k] = (r[k] ?? 0) + v;
+  return r;
+}
+
 function Bars({ rows }: { rows: { key: string; label: string; netMinor: number }[] }) {
   const max = Math.max(1, ...rows.map((r) => r.netMinor));
   if (!rows.length) return <div className="text-sm text-slate-400">{t('Chưa có dữ liệu')}</div>;
   return (
     <div className="space-y-2">
       {rows.map((r) => (
-        <div key={r.key} className="grid grid-cols-[90px_1fr_110px] items-center gap-2 text-sm">
+        <div key={r.key} className="grid grid-cols-[60px_1fr_130px] items-center gap-2 text-sm">
           <span className="text-slate-500">{r.label}</span>
           <div className="h-4 rounded bg-slate-100">
             <div className="h-4 rounded bg-brand-500" style={{ width: `${(r.netMinor / max) * 100}%` }} />

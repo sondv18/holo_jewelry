@@ -338,6 +338,13 @@ const jewelry: Record<string, string> = {
   "Tồn đầu": "Opening",
   "Nhập": "In",
   "Xuất": "Out",
+  "Chưa có giao dịch": "No transactions yet",
+  "Doanh thu bán vàng 7 ngày": "Gold sales, last 7 days",
+  "Giao dịch vàng gần đây": "Recent gold transactions",
+  "Phụ kiện bán chạy hôm nay": "Top accessories today",
+  "Phụ kiện sắp hết": "Accessories running low",
+  "Tiền thu hôm nay theo hình thức": "Money received today by method",
+  "Xem tất cả": "View all",
 };
 
 export default jewelry;

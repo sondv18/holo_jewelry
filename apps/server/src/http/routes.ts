@@ -761,9 +761,9 @@ export async function registerRoutes(app: FastifyInstance, ctx: AppContext, opts
     const from = startOfBusinessDay(ctx.now(), ctx.tz());
     const to = zonedDateToEpoch(nextDay(businessDate(ctx.now(), ctx.tz())), ctx.tz());
     if (!A(req).permissions.has('reports.view')) {
-      return { today: null, top: [], last7: [], low: [], debtTotalMinor: null, openDrafts: 0 };
+      return { today: null, top: [], last7: [], low: [], debtTotalMinor: null, openDrafts: 0, gold: null };
     }
-    return reports.dashboard(ctx, from, to);
+    return { ...reports.dashboard(ctx, from, to), gold: jw.goldDashboard(ctx, from, to) };
   });
   app.get(`${base}/reports/summary`, async (req) => {
     need(req, 'reports.view');

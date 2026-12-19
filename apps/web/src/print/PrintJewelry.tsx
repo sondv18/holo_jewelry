@@ -8,7 +8,6 @@ import { api } from '../lib/api.ts';
 import { autoPrint } from '../lib/print.ts';
 import { dt, methodLabel, money } from '../lib/format.ts';
 import { t } from '../lib/i18n.ts';
-import { TXN_KIND_LABEL } from '../components/Weight.tsx';
 import { Line, PrintShell } from './PrintShell.tsx';
 
 /** Tem dán món: khổ nhỏ 50 x 25 mm, mỗi tem một trang. */
@@ -113,7 +112,8 @@ export function PrintJwTxn() {
                     </div>
                     <Line l={t('TL tổng / đá')} r={`${formatChi(l.grossWeightLy)} / ${formatChi(l.stoneWeightLy)} ${t('chỉ')}`} />
                     <Line l={t('Hao hụt {p}%', { p: String(l.lossBp / 100).replace('.', ',') })} r={`-${formatChi(l.lossWeightLy)} ${t('chỉ')}`} />
-                    <Line l={`${t('Tính tiền')} ${formatWeightParts(l.netWeightLy)} × ${money(l.pricePerChiMinor)}`} r={money(l.lineTotalMinor)} b />
+                    <div>{`${t('Tính tiền')} ${formatWeightParts(l.netWeightLy)} × ${money(l.pricePerChiMinor)}`}</div>
+                    <Line l={t('Thành tiền')} r={money(l.lineTotalMinor)} b />
                     {l.appraisalNote && <div>{t('Kiểm định: {n}', { n: l.appraisalNote })}</div>}
                   </div>
                 ))}
@@ -133,7 +133,6 @@ export function PrintJwTxn() {
               ))}
             <hr />
             <div className="c">{t('Giá vàng chốt tại thời điểm giao dịch. Quý khách vui lòng giữ phiếu.')}</div>
-            <div className="c">{t(TXN_KIND_LABEL[d.kind] ?? d.kind)}</div>
           </>
         )
       }
