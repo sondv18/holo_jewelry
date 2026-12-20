@@ -8,11 +8,11 @@
 //
 // Cách chạy (Node 26 chạy thẳng file .ts):
 //   POS_E2E_URL=http://127.0.0.1:47871 POS_E2E_USER=chu POS_E2E_PASS=... \
-//   [POS_E2E_USER2=thungan POS_E2E_PASS2=...] [POS_E2E_USER3=kiemdinh POS_E2E_PASS3=...] [POS_E2E_SHOTS=thu-muc-anh] [POS_E2E_BROWSER=msedge|chrome|<đường dẫn exe>] \
+//   [POS_E2E_USER2=thungan POS_E2E_PASS2=...] [POS_E2E_USER3=kiemdinh POS_E2E_PASS3=...] [POS_E2E_USER4=quanly POS_E2E_PASS4=...] [POS_E2E_SHOTS=thu-muc-anh] [POS_E2E_BROWSER=msedge|chrome|<đường dẫn exe>] \
 //   node scripts/tour-e2e.ts
 import fs from 'node:fs';
 import path from 'node:path';
-import { chromium, type Browser, type BrowserContext, type Page } from 'playwright-core';
+import { chromium, type Browser, type BrowserContext, type Page, type Route } from 'playwright-core';
 import { FULL_JOURNEY, TOURS } from '../apps/web/src/onboarding/tours/index.ts';
 import { journeySegments, stepsForDevice, visibleTours } from '../apps/web/src/onboarding/registry.ts';
 
@@ -22,6 +22,7 @@ const accounts = [
   { user: process.env.POS_E2E_USER, pass: process.env.POS_E2E_PASS },
   { user: process.env.POS_E2E_USER2, pass: process.env.POS_E2E_PASS2 },
   { user: process.env.POS_E2E_USER3, pass: process.env.POS_E2E_PASS3 },
+  { user: process.env.POS_E2E_USER4, pass: process.env.POS_E2E_PASS4 },
 ].filter((a): a is { user: string; pass: string } => !!a.user && !!a.pass);
 if (!accounts.length) {
   console.error('Cần POS_E2E_USER và POS_E2E_PASS (tài khoản thử).');
@@ -39,8 +40,8 @@ const sel = (n: string) => `[data-tour="${n}"]`;
 
 async function launch(): Promise<Browser> {
   const b = process.env.POS_E2E_BROWSER ?? 'msedge';
-  if (b === 'msedge' || b === 'chrome') return chromium.launch({ channel: b, headless: true });
-  return chromium.launch({ executablePath: b, headless: true });
+  if (b === 'msedge' || b === 'chrome') return chromium.launch({ channel: b, headless: true, args: ['--lang=vi-VN'] });
+  return chromium.launch({ executablePath: b, headless: true, args: ['--lang=vi-VN'] });
 }
 
 async function visible(page: Page, names: string[], timeout: number): Promise<boolean> {
@@ -183,6 +184,7 @@ const isNextScreen = (t: string) => /^(Tiếp|Next): .+ →$/.test(t);
 async function driveJourney(page: Page, label: string, tag: string, expected: string[], total = expected.length): Promise<string[]> {
   const visited: string[] = [];
   let shot = 0;
+  const totals = new Map<string, string>();
   for (let n = 0; n < 80; n++) {
     const p = await readPop(page);
     if (!p) {
@@ -199,6 +201,12 @@ async function driveJourney(page: Page, label: string, tag: string, expected: st
     }
     const m = /(?:Bước|Step) (\d+)\/(\d+)/.exec(p.progress);
     if (m && Number(m[1]) > Number(m[2])) errors.push(`[${label}] ${tag}: bộ đếm sai "${p.progress}"`);
+    // tổng số bước của một màn không được đổi giữa chừng (vd. khi dữ liệu màn tải chậm, khi mở bản ghi)
+    if (m) {
+      const first = totals.get(p.tour);
+      if (first === undefined) totals.set(p.tour, m[2]!);
+      else if (first !== m[2]) errors.push(`[${label}] ${tag}: tổng bước màn ${p.tour} đổi ${first} → ${m[2]} ("${p.progress}")`);
+    }
     if (isDone(p.next)) {
       await page.locator('.driver-popover-next-btn').click();
       break;
@@ -261,6 +269,13 @@ async function runJourney(page: Page, label: string, viewer: { role: string; per
 
   // 3) ❓ ở màn giữa > "Từ màn này đến hết"
   const mid = segs[Math.min(ids.length - 1, Math.max(1, Math.floor(ids.length / 2)))]!;
+  // Dữ liệu màn tải chậm (máy yếu, mạng LAN): bước tùy chọn chưa vẽ lúc bấm ❓ không được làm lệch bộ đếm / nút "Xong"
+  const slowRe = /\/api\/v1\/(jewelry|shifts|reports|settings)\//;
+  const slow = async (route: Route) => {
+    if (route.request().method() === 'GET') await new Promise((r) => setTimeout(r, 1500));
+    await route.continue().catch(() => undefined);
+  };
+  await page.route(slowRe, slow);
   await page.goto(BASE + (mid.routes?.[0] ?? '/'));
   const help = page.locator('[data-tour="onb-help"]:visible').first();
   await help.waitFor({ state: 'visible', timeout: 8000 }).catch(() => errors.push(`[${label}] không thấy nút ❓ trên ${mid.routes?.[0]}`));
@@ -272,6 +287,36 @@ async function runJourney(page: Page, label: string, viewer: { role: string; per
     await fromHere.click();
     await driveJourney(page, label, `tu-man-${mid.id}`, ids.slice(ids.indexOf(mid.id)), ids.length);
   }
+  await page.unroute(slowRe, slow);
+}
+
+/** Tour Kho trang sức: bấm "Nhập món mới" thật thì hướng dẫn tự đi tiếp vào form, tổng "Bước x/y" giữ nguyên. */
+async function openRecord(page: Page, label: string, viewer: { role: string; permissions: string[] }) {
+  if (!visibleTours(TOURS, viewer).some((t) => t.id === 'items')) return;
+  await page.goto(BASE + '/guide');
+  const btn = page.locator('[data-guide-tour="items"] button');
+  await btn.waitFor({ state: 'visible', timeout: 8000 });
+  await btn.click();
+  let p = await readPop(page);
+  const total0 = /(?:Bước|Step) \d+\/(\d+)/.exec(p?.progress ?? '')?.[1];
+  for (let n = 0; p && p.step !== 'items:2' && n < 10; n++) {
+    await clickAndWaitChange(page, '.driver-popover-next-btn', p.step);
+    p = await readPop(page);
+  }
+  if (p?.step !== 'items:2') {
+    errors.push(`[${label}] tour items: không tới bước "Nhập món mới" (được ${p?.step})`);
+    return;
+  }
+  await page.locator('[data-tour="items-add"]:visible').first().click();
+  await page.waitForFunction(() => document.querySelector('.driver-popover')?.getAttribute('data-tour-step') === 'items:3', null, { timeout: 8000 }).catch(() => {});
+  const q = await readPop(page);
+  const total1 = /(?:Bước|Step) \d+\/(\d+)/.exec(q?.progress ?? '')?.[1];
+  if (q?.step !== 'items:3') errors.push(`[${label}] tour items: mở form món không sang bước form (được ${q?.step})`);
+  else if (total0 !== total1) errors.push(`[${label}] tour items: tổng bước đổi ${total0} → ${total1} khi mở form`);
+  else console.log(`  ${label} mở form món thật: ${q.progress}`);
+  if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `${label}-mo-form-mon.png`) });
+  await page.keyboard.press('Escape');
+  await page.locator('.driver-popover-close-btn').click().catch(() => undefined);
 }
 
 const browser = await launch();
@@ -289,6 +334,7 @@ try {
       await checkSelectors(page, label, me, vp.desktop);
       await runTours(page, label, me);
       await runJourney(page, label, me, vp.desktop);
+      await openRecord(page, label, me);
       await ctx.close();
     }
   }
