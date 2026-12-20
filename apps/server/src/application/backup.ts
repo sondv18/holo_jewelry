@@ -27,6 +27,12 @@ export interface Manifest {
   encrypted: boolean;
 }
 
+/** Ngày theo giờ máy chạy phần mềm, dạng yyyymmdd (tên file nhật ký; không dùng toISOString vì đó là giờ UTC). */
+export function localDay(d = new Date()): string {
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}`;
+}
+
 /** Thư mục sao lưu ngoài: chế độ máy chủ dùng thư mục cố định do quản trị máy chủ gắn (JW_EXTERNAL_BACKUP_DIR). */
 export function externalBackupDir(ctx: AppContext): string | null {
   if (ctx.opts.server) return ctx.opts.server.externalBackupDir;
