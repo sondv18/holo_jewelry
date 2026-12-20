@@ -849,10 +849,13 @@ export function createTxn(ctx: AppContext, actor: Actor, input: JwTxnInput, idem
   });
 }
 
-/** Xem một giao dịch theo quyền: không có sales.view_all thì chỉ xem phiếu mình lập (khớp với danh sách). */
+/** Phiếu "của mình" khi không có sales.view_all: mình lập (thu ngân) hoặc có dòng mình kiểm định (thợ kiểm định). */
+const OWN_TXN_SQL = '(t.cashier_id = ? OR EXISTS (SELECT 1 FROM jw_txn_lines ol WHERE ol.txn_id = t.id AND ol.appraiser_id = ?))';
+
+/** Xem một giao dịch theo quyền: không có sales.view_all thì chỉ xem phiếu của mình (khớp với danh sách). */
 export function getTxnFor(ctx: AppContext, actor: Actor, id: string) {
   if (!actor.permissions.has('sales.view_all')) {
-    const own = ctx.db.get<Row>('SELECT 1 AS x FROM jw_txns WHERE id = ? AND store_id = ? AND cashier_id = ?', id, ctx.storeId(), actor.userId);
+    const own = ctx.db.get<Row>(`SELECT 1 AS x FROM jw_txns t WHERE t.id = ? AND t.store_id = ? AND ${OWN_TXN_SQL}`, id, ctx.storeId(), actor.userId, actor.userId);
     if (!own) throw notFound('Giao dịch');
   }
   return getTxn(ctx, id);
@@ -929,8 +932,9 @@ export function listTxns(ctx: AppContext, actor: Actor, range: { from: number; t
   const where = ['t.store_id = ?', 't.created_at >= ?', 't.created_at < ?'];
   const args: (string | number)[] = [ctx.storeId(), range.from, range.to];
   if (!actor.permissions.has('sales.view_all')) {
-    where.push('t.cashier_id = ?');
-    args.push(actor.userId);
+    // Thợ kiểm định không lập phiếu: trước đây danh sách của họ luôn trống
+    where.push(OWN_TXN_SQL);
+    args.push(actor.userId, actor.userId);
   }
   if (f.kind) {
     where.push('t.kind = ?');

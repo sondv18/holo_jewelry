@@ -230,6 +230,22 @@ describe('Giao dịch bán / mua lại / đổi', () => {
     expect(t.lines[0]).toMatchObject({ appraiserName: 'appraiser tho', appraisalNote: 'Thử đá, đạt 18K' });
   });
 
+  it('BR-27c: thợ kiểm định thấy phiếu có dòng mình kiểm định (trước đây danh sách luôn trống), không thấy phiếu khác', async () => {
+    await setPrices();
+    const cashier = await user('cashier', 'thungan', '5555');
+    const tho = await user('appraiser', 'tho', '7777');
+    await openShift(cashier);
+    const body = { customerName: 'Chị Lan', customerPhone: '0901234567', buy: [buyLine()], payments: cash(11_640_000) };
+    const tok = await approve(cashier, 'tho', '7777', 'jewelry.appraise');
+    const mine = (await txn(cashier, body, { 'x-approval-token': tok })).json();
+    const a = await item();
+    const other = (await txn(cashier, { sell: [sellLine(a.id)], payments: cash(13_110_000) })).json();
+    const list = (await tho.ok('GET', '/jewelry/txns')) as { id: string }[];
+    expect(list.map((x) => x.id)).toEqual([mine.id]);
+    expect((await tho.req('GET', `/jewelry/txns/${mine.id}`)).statusCode).toBe(200);
+    expect((await tho.req('GET', `/jewelry/txns/${other.id}`)).statusCode).toBe(404);
+  });
+
   it('BR-15: mua lại phải có tên và số điện thoại người bán', async () => {
     await setPrices();
     await openShift(admin);
