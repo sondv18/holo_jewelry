@@ -111,9 +111,10 @@ export function formatChi(ly: number): string {
 
 /** Đổi ly ra gram (3 chữ số thập phân) để hiển thị. */
 export function lyToGramText(ly: number): string {
-  const mgX10 = ly * MG_PER_LY_X10; // đơn vị 0,1 mg
-  const g = mgX10 / 10000;
-  return g.toFixed(3).replace('.', ',');
+  // Tính bằng số nguyên (0,1 mg) rồi làm tròn nửa lên tới mg: tránh sai số số thực (1 ly = 0,0375 g -> "0,038", không "0,037")
+  const sign = ly < 0 ? '-' : '';
+  const mg = Number(divRoundHalfUp(BigInt(Math.abs(Math.trunc(ly))) * BigInt(MG_PER_LY_X10), 10n));
+  return `${mg ? sign : ''}${Math.floor(mg / 1000)},${String(mg % 1000).padStart(3, '0')}`;
 }
 
 /** Nhập số chỉ (cho phép "1,25" hoặc "1.25", tối đa 2 chữ số thập phân) -> ly. */
