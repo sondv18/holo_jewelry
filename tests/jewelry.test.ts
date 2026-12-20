@@ -444,6 +444,23 @@ describe('Sổ vàng, kiểm kê, báo cáo, phân quyền', () => {
     expect((await cashier.post('/jewelry/items', { name: 'X', kind: 'jewelry', goldTypeId: types['18K'], grossWeightLy: 10 })).statusCode).toBe(403);
   });
 
+  it('BR-27b: thu ngân chỉ xem chi tiết giao dịch mình lập (khớp danh sách), chủ / quản lý xem tất cả', async () => {
+    await setPrices();
+    await openShift(admin);
+    const a = await item();
+    const r = await txn(admin, { sell: [sellLine(a.id)], payments: cash(13_110_000) });
+    expect(r.statusCode).toBe(200);
+    const id = r.json().id;
+    const cashier = await user('cashier', 'thungan', '5555');
+    const tho = await user('appraiser', 'tho', '7777');
+    expect((await cashier.req('GET', `/jewelry/txns/${id}`)).statusCode).toBe(404);
+    expect((await tho.req('GET', `/jewelry/txns/${id}`)).statusCode).toBe(404);
+    expect((await admin.req('GET', `/jewelry/txns/${id}`)).statusCode).toBe(200);
+    await admin.ok('POST', '/admin/users', { username: 'quanly', fullName: 'Quản lý', role: 'manager', password: 'matkhau123', pin: '8888', active: true });
+    const ql = await Client.login(env, 'quanly', 'matkhau123');
+    expect((await ql.req('GET', `/jewelry/txns/${id}`)).statusCode).toBe(200);
+  });
+
   it('BR-28: xuất Excel danh sách món, giao dịch, lịch sử giá', async () => {
     await setPrices();
     await item();

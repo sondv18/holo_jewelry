@@ -849,6 +849,15 @@ export function createTxn(ctx: AppContext, actor: Actor, input: JwTxnInput, idem
   });
 }
 
+/** Xem một giao dịch theo quyền: không có sales.view_all thì chỉ xem phiếu mình lập (khớp với danh sách). */
+export function getTxnFor(ctx: AppContext, actor: Actor, id: string) {
+  if (!actor.permissions.has('sales.view_all')) {
+    const own = ctx.db.get<Row>('SELECT 1 AS x FROM jw_txns WHERE id = ? AND store_id = ? AND cashier_id = ?', id, ctx.storeId(), actor.userId);
+    if (!own) throw notFound('Giao dịch');
+  }
+  return getTxn(ctx, id);
+}
+
 export function getTxn(ctx: AppContext, id: string) {
   const t = ctx.db.get<Row>(
     `SELECT t.*, u.full_name AS cashier_name, v.full_name AS voided_by_name, d.full_name AS discount_approver_name

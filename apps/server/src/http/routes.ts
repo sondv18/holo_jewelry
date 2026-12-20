@@ -690,7 +690,7 @@ export async function registerRoutes(app: FastifyInstance, ctx: AppContext, opts
     }
     return rows;
   });
-  app.get(`${base}/jewelry/txns/:id`, async (req) => jw.getTxn(ctx, p(req).id!));
+  app.get(`${base}/jewelry/txns/:id`, async (req) => jw.getTxnFor(ctx, A(req), p(req).id!));
   app.post(`${base}/jewelry/txns/:id/void`, async (req) => jw.voidTxn(ctx, A(req), p(req).id!, JwVoidInput.parse(req.body).reason, approval(req)));
 
   app.get(`${base}/jewelry/stock`, async (req) => {
