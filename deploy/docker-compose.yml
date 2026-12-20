@@ -5,7 +5,7 @@
 # Cập nhật:  docker compose pull && docker compose up -d
 services:
   jewelry:
-    image: ghcr.io/sondv18/holo_jewelry:${JW_VERSION:-2}
+    image: ghcr.io/sondv18/holo_jewelry:${JW_VERSION:-0}
     restart: unless-stopped
     environment:
       JW_PUBLIC_HOSTS: ${JW_DOMAIN:?Khai báo JW_DOMAIN trong file .env}
