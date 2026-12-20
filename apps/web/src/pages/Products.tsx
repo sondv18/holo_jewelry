@@ -341,7 +341,7 @@ function ProductForm({ product, onClose }: { product: ProductDto | null; onClose
               ))}
             </tbody>
           </table>
-          <p className="mt-2 text-xs text-slate-500">{t('VD: Lon (cơ bản) · Lốc = 6 Lon · Thùng = 24 Lon. Quét mã vạch thùng sẽ bán 1 thùng và trừ 24 lon trong kho.')}</p>
+          <p className="mt-2 text-xs text-slate-500">{t('VD: Cái (cơ bản) · Chục = 10 Cái. Quét mã vạch của chục sẽ bán 1 chục và trừ 10 cái trong kho.')}</p>
         </div>
         {err && <Alert kind="error">{err}</Alert>}
       </div>

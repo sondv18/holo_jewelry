@@ -61,19 +61,18 @@ export function runSetup(ctx: AppContext, input: z.infer<typeof SetupInput>): { 
     ctx.db.run("INSERT INTO warehouses(id, store_id, code, name, is_default) VALUES (?, ?, 'MAIN', 'Kho chính', 1)", uuidv7(), storeId);
     ensureGoldTypes(ctx);
     const units: [string, string, number][] = [
+      // Đơn vị cho phụ kiện & dịch vụ của tiệm vàng (hộp, túi, dây, đánh bóng, khắc chữ...)
       ['CAI', 'Cái', 0],
-      ['CHAI', 'Chai', 0],
-      ['LON', 'Lon', 0],
-      ['HOP', 'Hộp', 0],
-      ['GOI', 'Gói', 0],
-      ['TUI', 'Túi', 0],
-      ['LOC', 'Lốc', 0],
-      ['THUNG', 'Thùng', 0],
-      ['CUON', 'Cuộn', 0],
+      ['CHIEC', 'Chiếc', 0],
+      ['DOI', 'Đôi', 0],
       ['BO', 'Bộ', 0],
-      ['KG', 'Kg', 1],
+      ['HOP', 'Hộp', 0],
+      ['TUI', 'Túi', 0],
+      ['GOI', 'Gói', 0],
+      ['CHUC', 'Chục', 0],
+      ['CUON', 'Cuộn', 0],
+      ['LAN', 'Lần', 0],
       ['MET', 'Mét', 1],
-      ['LIT', 'Lít', 1],
     ];
     for (const [code, name, dec] of units) {
       ctx.db.run('INSERT INTO units(id, store_id, code, name, allow_decimal, active, created_at) VALUES (?,?,?,?,?,1,?)', uuidv7(), storeId, code, name, dec, now);
