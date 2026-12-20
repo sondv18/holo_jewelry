@@ -8,6 +8,7 @@ import { toast, useApp } from '../../lib/store.ts';
 import { t } from '../../lib/i18n.ts';
 import { dt, money } from '../../lib/format.ts';
 import { Alert, Badge, Button, Card, Checkbox, Field, Input, Modal, MoneyInput, PageHeader, Select, Table, Tabs } from '../../components/ui.tsx';
+import { LocalDateTimeInput } from '../../components/TimeInput.tsx';
 import { DateRange, rangeQs, todayRange, type Range } from '../../components/DateRange.tsx';
 
 export default function GoldPrices() {
@@ -135,7 +136,7 @@ export default function GoldPrices() {
             </table>
             <div className="grid gap-3 sm:grid-cols-2">
               <Field label={t('Hiệu lực từ')} hint={t('Bỏ trống = áp dụng ngay. Không đặt lùi về quá khứ.')}>
-                <Input type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} />
+                <LocalDateTimeInput value={when} onChange={setWhen} />
               </Field>
               <Field label={t('Ghi chú')}>
                 <Input value={note} onChange={(e) => setNote(e.target.value)} placeholder={t('VD: cập nhật theo giá đầu ngày')} />
