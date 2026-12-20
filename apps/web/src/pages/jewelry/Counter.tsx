@@ -9,7 +9,7 @@ import { buyQuote, formatChi, sellQuote } from '@jewelry/shared';
 import { api, ApiError, errMsg, newIdemKey } from '../../lib/api.ts';
 import { toast, useApp } from '../../lib/store.ts';
 import { t } from '../../lib/i18n.ts';
-import { money } from '../../lib/format.ts';
+import { minus, money } from '../../lib/format.ts';
 import { printUrl } from '../../lib/print.ts';
 import { Alert, Button, Card, Checkbox, Field, Input, Modal, MoneyInput, PageHeader, Select } from '../../components/ui.tsx';
 import { W, WeightInput } from '../../components/Weight.tsx';
@@ -353,7 +353,7 @@ export default function Counter() {
                   {discount > 0 && <Input placeholder={t('Lý do giảm giá *')} value={discountReason} onChange={(e) => setDiscountReason(e.target.value)} />}
                 </>
               )}
-              <Row l={t('Trừ vàng mua lại')} r={`-${money(calc.buyTotal)}`} />
+              <Row l={t('Trừ vàng mua lại')} r={minus(calc.buyTotal)} />
               <div className={`rounded-lg p-3 text-lg font-semibold ${calc.net >= 0 ? 'bg-emerald-50 text-emerald-800' : 'bg-amber-50 text-amber-800'}`}>
                 <Row l={calc.net >= 0 ? t('Khách trả') : t('Tiệm trả khách')} r={money(Math.abs(calc.net))} />
               </div>

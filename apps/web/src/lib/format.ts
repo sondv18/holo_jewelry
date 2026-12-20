@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-import { formatMoney, formatQty, formatDateTime, formatDate } from '@jewelry/shared';
+import { formatMoney, formatMinus, formatQty, formatDateTime, formatDate } from '@jewelry/shared';
 import { useApp } from './store.ts';
 import { t } from './i18n.ts';
 
 export const tz = () => useApp.getState().me?.store.timezone ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
 export const money = (v: number | null | undefined) => (v === null || v === undefined ? '—' : formatMoney(v));
+/** Khoản trừ: "-1.000 ₫", bằng 0 thì "0 ₫". */
+export const minus = (v: number | null | undefined) => (v === null || v === undefined ? '—' : formatMinus(v));
 export const qty = (v: number | null | undefined) => (v === null || v === undefined ? '—' : formatQty(v));
 export const dt = (v: number | null | undefined) => (v ? formatDateTime(v, tz()) : '—');
 export const d = (v: number | null | undefined) => (v ? formatDate(v, tz()) : '—');

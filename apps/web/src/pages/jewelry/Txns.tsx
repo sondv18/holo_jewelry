@@ -6,7 +6,7 @@ import { Download, Printer, XCircle } from 'lucide-react';
 import { api, download, errMsg } from '../../lib/api.ts';
 import { toast, useApp } from '../../lib/store.ts';
 import { t } from '../../lib/i18n.ts';
-import { dt, methodLabel, money } from '../../lib/format.ts';
+import { dt, methodLabel, minus, money } from '../../lib/format.ts';
 import { printUrl } from '../../lib/print.ts';
 import { Badge, Button, Field, Input, Modal, PageHeader, Select, Table, Textarea } from '../../components/ui.tsx';
 import { DateRange, rangeQs, todayRange, type Range } from '../../components/DateRange.tsx';
@@ -182,9 +182,9 @@ export function TxnView({ id, onClose }: { id: string; onClose: () => void }) {
           <div className="ml-auto w-full max-w-sm space-y-1">
             {d.sellTotalMinor > 0 && <Row l={t('Tổng bán')} r={money(d.sellTotalMinor)} />}
             {d.discountMinor > 0 && (
-              <Row l={`${t('Giảm giá')} (${d.discountReason ?? ''}${d.discountApproverName ? ` · ${t('duyệt: {n}', { n: d.discountApproverName })}` : ''})`} r={`-${money(d.discountMinor)}`} />
+              <Row l={`${t('Giảm giá')} (${d.discountReason ?? ''}${d.discountApproverName ? ` · ${t('duyệt: {n}', { n: d.discountApproverName })}` : ''})`} r={minus(d.discountMinor)} />
             )}
-            {d.buyTotalMinor > 0 && <Row l={t('Trừ vàng mua lại')} r={`-${money(d.buyTotalMinor)}`} />}
+            {d.buyTotalMinor > 0 && <Row l={t('Trừ vàng mua lại')} r={minus(d.buyTotalMinor)} />}
             <div className="text-base font-semibold">
               <Row l={d.netMinor >= 0 ? t('Khách trả') : t('Tiệm trả khách')} r={money(Math.abs(d.netMinor))} />
             </div>

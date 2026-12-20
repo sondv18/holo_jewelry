@@ -6,7 +6,7 @@ import { useQueries, useQuery } from '@tanstack/react-query';
 import { barcodeSvg, formatChi, formatWeightParts } from '@jewelry/shared';
 import { api } from '../lib/api.ts';
 import { autoPrint } from '../lib/print.ts';
-import { dt, methodLabel, money } from '../lib/format.ts';
+import { dt, methodLabel, minus, money } from '../lib/format.ts';
 import { t } from '../lib/i18n.ts';
 import { Line, PrintShell } from './PrintShell.tsx';
 
@@ -111,7 +111,7 @@ export function PrintJwTxn() {
                       {l.name} ({l.goldTypeCode})
                     </div>
                     <Line l={t('TL tổng / đá')} r={`${formatChi(l.grossWeightLy)} / ${formatChi(l.stoneWeightLy)} ${t('chỉ')}`} />
-                    <Line l={t('Hao hụt {p}%', { p: String(l.lossBp / 100).replace('.', ',') })} r={`-${formatChi(l.lossWeightLy)} ${t('chỉ')}`} />
+                    <Line l={t('Hao hụt {p}%', { p: String(l.lossBp / 100).replace('.', ',') })} r={`${l.lossWeightLy > 0 ? '-' : ''}${formatChi(l.lossWeightLy)} ${t('chỉ')}`} />
                     <div>{`${t('Tính tiền')} ${formatWeightParts(l.netWeightLy)} × ${money(l.pricePerChiMinor)}`}</div>
                     <Line l={t('Thành tiền')} r={money(l.lineTotalMinor)} b />
                     {l.appraisalNote && <div>{t('Kiểm định: {n}', { n: l.appraisalNote })}</div>}
@@ -121,8 +121,8 @@ export function PrintJwTxn() {
             )}
             <hr />
             {d.sellTotalMinor > 0 && <Line l={t('Tổng bán')} r={money(d.sellTotalMinor)} />}
-            {d.discountMinor > 0 && <Line l={t('Giảm giá')} r={`-${money(d.discountMinor)}`} />}
-            {d.buyTotalMinor > 0 && <Line l={t('Trừ vàng mua lại')} r={`-${money(d.buyTotalMinor)}`} />}
+            {d.discountMinor > 0 && <Line l={t('Giảm giá')} r={minus(d.discountMinor)} />}
+            {d.buyTotalMinor > 0 && <Line l={t('Trừ vàng mua lại')} r={minus(d.buyTotalMinor)} />}
             <div className="big">
               <Line l={d.netMinor >= 0 ? t('KHÁCH TRẢ') : t('TIỆM TRẢ KHÁCH')} r={money(Math.abs(d.netMinor))} />
             </div>
