@@ -23,7 +23,7 @@ export default function Sales() {
   return (
     <div>
       <PageHeader title={t('Đơn đã bán')} />
-      <div className="mb-3 flex flex-wrap items-center gap-2">
+      <div data-tour="sales-filter" className="mb-3 flex flex-wrap items-center gap-2">
         <DateRange
           value={range}
           onChange={(r) => {
@@ -38,6 +38,7 @@ export default function Sales() {
           <option value="voided">{t('Đã hủy')}</option>
         </Select>
       </div>
+      <div data-tour="sales-list">
       <Table
         rows={list.data?.items ?? []}
         rowKey={(r) => r.id}
@@ -52,6 +53,7 @@ export default function Sales() {
           { key: 'st', header: '', render: (r) => (r.status === 'voided' ? <Badge color="red">{t('Đã hủy')}</Badge> : <Badge color="green">{t('Hoàn thành')}</Badge>) },
         ]}
       />
+      </div>
       <Pager total={list.data?.total ?? 0} limit={50} offset={offset} onChange={setOffset} />
       {openId && <SaleDetail id={openId} onClose={() => setOpenId(null)} />}
     </div>
@@ -102,7 +104,7 @@ export function SaleDetail({ id, onClose }: { id: string; onClose: () => void })
       }
     >
       {d && (
-        <div className="space-y-3 text-sm">
+        <div data-tour="sale-detail" className="space-y-3 text-sm">
           {d.status === 'voided' && (
             <Alert kind="error">
               {t('Đã hủy lúc {time} bởi {user}. Lý do: {reason}', { time: dt(d.voidedAt), user: d.voidedBy ?? '', reason: d.voidReason ?? '' })}

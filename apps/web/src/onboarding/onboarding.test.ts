@@ -110,8 +110,12 @@ describe('Registry: lọc theo vai trò / quyền / màn', () => {
   const ids = (v: Viewer) => visibleTours(TOURS, v).map((t) => t.id);
 
   it('thu ngân chỉ thấy tour màn mình được dùng', () => {
-    expect(ids(viewer('cashier')).sort()).toEqual(['counter', 'gold-ledger', 'txns', 'welcome'].sort());
-    expect(ids(viewer('appraiser')).sort()).toEqual(['gold-counts', 'gold-ledger', 'txns', 'welcome'].sort());
+    expect(ids(viewer('cashier')).sort()).toEqual(['counter', 'customers', 'gold-ledger', 'inventory', 'pos', 'sales', 'txns', 'welcome'].sort());
+    expect(ids(viewer('appraiser')).sort()).toEqual(['customers', 'gold-counts', 'gold-ledger', 'inventory', 'txns', 'welcome'].sort());
+    // thu ngân không thêm sản phẩm, không nhập hàng, không xem báo cáo
+    expect(ids(viewer('cashier'))).not.toContain('products');
+    expect(ids(viewer('cashier'))).not.toContain('receipts');
+    expect(ids(viewer('cashier'))).not.toContain('reports');
   });
   it('quản lý không thấy tour cần quyền cài đặt', () => {
     const m = ids(viewer('manager'));
@@ -141,6 +145,13 @@ describe('Registry: lọc theo vai trò / quyền / màn', () => {
     expect(toursForRoute(TOURS, '/jw-items', viewer('cashier'))).toEqual([]);
     expect(toursForRoute(TOURS, '/jw-items', viewer('admin')).map((t) => t.id)).toEqual(['items']);
     expect(toursForRoute(TOURS, '/gold-counts', viewer('appraiser')).map((t) => t.id)).toEqual(['gold-counts']);
+    expect(toursForRoute(TOURS, '/pos', viewer('cashier')).map((t) => t.id)).toEqual(['pos']);
+    expect(toursForRoute(TOURS, '/sales', viewer('cashier')).map((t) => t.id)).toEqual(['sales']);
+    expect(toursForRoute(TOURS, '/customers', viewer('appraiser')).map((t) => t.id)).toEqual(['customers']);
+    expect(toursForRoute(TOURS, '/receipts', viewer('manager')).map((t) => t.id)).toEqual(['receipts']);
+    expect(toursForRoute(TOURS, '/reports', viewer('manager')).map((t) => t.id)).toEqual(['reports']);
+    expect(toursForRoute(TOURS, '/products', viewer('admin')).map((t) => t.id)).toEqual(['products']);
+    expect(toursForRoute(TOURS, '/inventory', viewer('cashier')).map((t) => t.id)).toEqual(['inventory']);
   });
   it('hành trình đầy đủ tự hiện lần đầu cho chủ cửa hàng, không cho thu ngân; tắt hướng dẫn => không tự hiện', () => {
     const s = new OnbStorage('pos', 'S', 'U', memKV());
@@ -160,10 +171,10 @@ describe('Hành trình liền mạch qua nhiều màn', () => {
   const t = (id: string) => TOURS.find((x) => x.id === id)!;
 
   it('thứ tự nghiệp vụ; màn không có quyền bị bỏ qua', () => {
-    expect(ids(viewer('admin'))).toEqual(['welcome', 'store-info', 'gold-prices', 'items', 'counter', 'txns', 'gold-ledger', 'gold-counts']);
-    expect(ids(viewer('manager'))).toEqual(['welcome', 'gold-prices', 'items', 'counter', 'txns', 'gold-ledger', 'gold-counts']);
-    expect(ids(viewer('cashier'))).toEqual(['welcome', 'counter', 'txns', 'gold-ledger']);
-    expect(ids(viewer('appraiser'))).toEqual(['welcome', 'txns', 'gold-ledger', 'gold-counts']);
+    expect(ids(viewer('admin'))).toEqual(['welcome', 'store-info', 'gold-prices', 'items', 'counter', 'txns', 'customers', 'gold-ledger', 'gold-counts']);
+    expect(ids(viewer('manager'))).toEqual(['welcome', 'gold-prices', 'items', 'counter', 'txns', 'customers', 'gold-ledger', 'gold-counts']);
+    expect(ids(viewer('cashier'))).toEqual(['welcome', 'counter', 'txns', 'customers', 'gold-ledger']);
+    expect(ids(viewer('appraiser'))).toEqual(['welcome', 'txns', 'customers', 'gold-ledger', 'gold-counts']);
     expect(journeySegments({ id: 'x', title: '', summary: '', tourIds: ['khong-co', 'counter'] }, TOURS, viewer('cashier')).map((x) => x.id)).toEqual(['counter']);
   });
 
@@ -182,7 +193,8 @@ describe('Hành trình liền mạch qua nhiều màn', () => {
     expect(segmentForRoute(segs, '/jw-items')).toBe(3);
     expect(segmentForRoute(segs, '/counter')).toBe(4);
     expect(segmentForRoute(segs, '/')).toBe(0);
-    expect(segmentForRoute(segs, '/customers')).toBe(-1);
+    expect(segmentForRoute(segs, '/customers')).toBe(6);
+    expect(segmentForRoute(segs, '/pos')).toBe(-1); // màn phụ kiện: tour riêng, không trong hành trình
     const items = TOURS.find((x) => x.id === 'items')!;
     const steps = stepsForDevice(items, true);
     expect(startStepForRoute(items, steps, '/jw-items')).toBe(0);

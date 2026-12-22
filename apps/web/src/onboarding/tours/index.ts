@@ -286,18 +286,309 @@ const printing: TourDef = {
   ],
 };
 
-export const TOURS: TourDef[] = [welcome, storeInfo, goldPrices, items, counter, txns, goldLedger, goldCounts, printing];
+const customers: TourDef = {
+  id: 'customers',
+  title: 'Khách hàng và công nợ',
+  screen: 'Khách hàng',
+  summary: 'Tìm khách, xem sổ công nợ và lịch sử mua, thu nợ, thêm khách mới.',
+  routes: ['/customers'],
+  perms: ['customers.read'],
+  steps: [
+    {
+      target: 'customers-filter',
+      route: '/customers',
+      title: 'Tìm khách',
+      body: 'Gõ tên, số điện thoại hoặc mã khách (không cần dấu). Đánh dấu "Chỉ khách đang nợ" để xem ai còn nợ tiền phụ kiện, dịch vụ.',
+      side: 'bottom',
+    },
+    {
+      target: 'customers-add',
+      optional: true,
+      title: 'Thêm khách',
+      body: 'Tên, số điện thoại, địa chỉ, nhóm giá; quản lý đặt được hạn mức nợ và nợ đầu kỳ. Ở Quầy vàng, khách bán lại vàng cũng cần tên và số điện thoại.',
+      side: 'bottom',
+    },
+    {
+      target: 'customers-list',
+      title: 'Danh sách khách',
+      body: 'Mỗi dòng có nhóm giá, hạn mức nợ và số đang nợ. Bấm một khách để xem chi tiết; hướng dẫn tự đi tiếp khi chi tiết mở ra.',
+      side: 'top',
+      advanceWhen: { appear: 'customer-detail' },
+    },
+    {
+      target: 'customer-detail',
+      optional: true,
+      title: 'Sổ công nợ và thu nợ',
+      body: 'Số đang nợ, hạn mức, sổ công nợ từng lần phát sinh và lịch sử mua hàng. Khách trả nợ thì bấm "Thu nợ" và in phiếu thu.',
+      side: 'bottom',
+    },
+  ],
+};
+
+const accessoryPos: TourDef = {
+  id: 'pos',
+  title: 'Bán phụ kiện',
+  screen: 'Bán phụ kiện',
+  summary: 'Bán phụ kiện, dịch vụ theo số lượng: tìm hàng, giỏ, khách, thanh toán, in lại.',
+  routes: ['/pos'],
+  perms: ['sales.create'],
+  steps: [
+    {
+      target: 'pos-open-shift',
+      route: '/pos',
+      optional: true,
+      title: 'Mở ca trước khi bán',
+      body: 'Nhập tiền mặt đang có trong két rồi bấm "Mở ca". Hướng dẫn sẽ tự đi tiếp khi ca đã mở.',
+      advanceWhen: { appear: 'pos-search' },
+    },
+    {
+      target: 'pos-search',
+      route: '/pos',
+      title: 'Tìm phụ kiện (F3)',
+      body: 'Màn này dành cho hàng bán theo số lượng: hộp quà, dây, túi, dịch vụ làm sạch... Món vàng có mã tem thì bán ở Quầy vàng. Quét mã vạch hoặc gõ tên rồi Enter.',
+      side: 'bottom',
+    },
+    {
+      target: 'pos-cart',
+      title: 'Giỏ hàng',
+      body: 'Sửa số lượng (+/-), bấm vào đơn giá để giảm giá hoặc sửa giá dòng. F2 tạo đơn mới khi cần phục vụ hai khách cùng lúc.',
+      side: 'top',
+    },
+    {
+      target: 'pos-customer',
+      title: 'Chọn khách (F4)',
+      body: 'Gắn khách để bán giá sỉ hoặc ghi nợ. Không chọn = khách lẻ.',
+      side: 'left',
+    },
+    {
+      target: 'pos-pay',
+      title: 'Thanh toán (F9)',
+      body: 'Tiền mặt (tự tính tiền thừa), chuyển khoản, thẻ, kết hợp hoặc ghi nợ. Thanh toán xong hóa đơn được in.',
+      side: 'top',
+    },
+    {
+      target: 'pos-reprint',
+      title: 'In lại đơn trước (F10)',
+      body: 'Khách cần thêm một bản hóa đơn? Bấm đây hoặc F10.',
+      side: 'top',
+    },
+  ],
+};
+
+const accessorySales: TourDef = {
+  id: 'sales',
+  title: 'Đơn phụ kiện',
+  screen: 'Đơn phụ kiện',
+  summary: 'Tra cứu đơn phụ kiện đã bán, in lại, hủy đơn.',
+  routes: ['/sales'],
+  perms: ['sales.create'],
+  steps: [
+    {
+      target: 'sales-filter',
+      route: '/sales',
+      title: 'Tìm đơn',
+      body: 'Chọn khoảng ngày, gõ số phiếu, tên hoặc số điện thoại khách; lọc đơn hoàn thành hoặc đã hủy. Giao dịch vàng xem ở màn Giao dịch vàng.',
+      side: 'bottom',
+    },
+    {
+      target: 'sales-list',
+      title: 'Danh sách đơn',
+      body: 'Thời gian, khách, thu ngân, tiền ghi nợ và tổng tiền. Bấm một đơn để xem chi tiết; hướng dẫn tự đi tiếp khi chi tiết mở ra.',
+      side: 'top',
+      advanceWhen: { appear: 'sale-detail' },
+    },
+    {
+      target: 'sale-detail',
+      optional: true,
+      title: 'In lại hoặc hủy đơn',
+      body: 'Xem từng dòng hàng và cách thanh toán. "In lại" in thêm hóa đơn; "Hủy đơn" cần lý do, hàng được hoàn về kho.',
+      side: 'bottom',
+    },
+  ],
+};
+
+const accessoryProducts: TourDef = {
+  id: 'products',
+  title: 'Sản phẩm phụ kiện',
+  screen: 'Sản phẩm',
+  summary: 'Phụ kiện, dịch vụ bán theo số lượng: danh mục, đơn vị, mã vạch, nhập từ Excel.',
+  routes: ['/products'],
+  perms: ['products.write'],
+  steps: [
+    {
+      target: 'products-tabs',
+      route: '/products',
+      title: 'Sản phẩm, danh mục, đơn vị',
+      body: 'Nơi quản lý hàng bán theo số lượng (hộp, túi, dây, dịch vụ). Món vàng, trang sức có mã tem riêng thì nhập ở Kho trang sức.',
+      side: 'bottom',
+    },
+    {
+      target: 'products-filter',
+      title: 'Tìm và lọc',
+      body: 'Gõ tên (không dấu), mã hàng hoặc quét mã vạch; lọc theo danh mục, đang bán hoặc ngừng bán.',
+      side: 'bottom',
+    },
+    {
+      target: 'products-import',
+      title: 'Nhập nhiều sản phẩm từ Excel',
+      body: 'Tải file mẫu, điền danh sách hàng, xem trước rồi nhập một lần.',
+      side: 'bottom',
+    },
+    {
+      target: 'products-add',
+      title: 'Thêm sản phẩm',
+      body: 'Bấm "Thêm sản phẩm" để mở form. Hướng dẫn sẽ tự đi tiếp khi form hiện ra.',
+      side: 'bottom',
+      advanceWhen: { appear: 'product-form' },
+    },
+    {
+      target: 'product-form',
+      optional: true,
+      title: 'Thông tin sản phẩm',
+      body: 'Nhập tên, đơn vị cơ bản và giá bán lẻ. Có thể thêm đơn vị quy đổi (Chục = 10 Cái), mỗi đơn vị một mã vạch, giá sỉ. Bấm Lưu khi xong.',
+      side: 'top',
+    },
+  ],
+};
+
+const accessoryReceipts: TourDef = {
+  id: 'receipts',
+  title: 'Nhập hàng phụ kiện',
+  screen: 'Nhập hàng',
+  summary: 'Tạo phiếu nhập phụ kiện từ nhà cung cấp, xác nhận nhập kho, in tem.',
+  routes: ['/receipts'],
+  perms: ['inventory.receive'],
+  steps: [
+    {
+      target: 'receipts-filter',
+      route: '/receipts',
+      title: 'Lọc phiếu nhập',
+      body: 'Xem phiếu nháp, đã nhập kho hoặc đã hủy. Phiếu này chỉ cho phụ kiện; món vàng nhập ở Kho trang sức.',
+      side: 'bottom',
+    },
+    {
+      target: 'receipts-list',
+      optional: true,
+      title: 'Danh sách phiếu nhập',
+      body: 'Phiếu nháp sửa tiếp được; phiếu đã nhập kho không sửa, chỉ hủy (tồn kho được trả lại). Phiếu đã nhập có nút in tem mã vạch.',
+      side: 'top',
+    },
+    {
+      target: 'receipts-new',
+      title: 'Tạo phiếu nhập',
+      body: 'Bấm "Tạo phiếu nhập" để mở phiếu. Hướng dẫn sẽ tự đi tiếp khi phiếu hiện ra.',
+      side: 'bottom',
+      advanceWhen: { appear: 'receipt-form' },
+    },
+    {
+      target: 'receipt-form',
+      optional: true,
+      title: 'Điền phiếu nhập',
+      body: 'Chọn nhà cung cấp, thêm hàng, số lượng, giá nhập. "Lưu nháp" để làm tiếp sau; "Xác nhận nhập kho" cộng tồn và tính lại giá vốn bình quân.',
+      side: 'top',
+    },
+  ],
+};
+
+const accessoryInventory: TourDef = {
+  id: 'inventory',
+  title: 'Tồn kho phụ kiện',
+  screen: 'Tồn kho',
+  summary: 'Tồn phụ kiện theo giá vốn, hàng sắp hết, thẻ kho.',
+  routes: ['/inventory'],
+  perms: ['inventory.read'],
+  steps: [
+    {
+      target: 'inventory-stats',
+      route: '/inventory',
+      title: 'Tồn kho phụ kiện',
+      body: 'Số mặt hàng, giá trị tồn theo giá vốn bình quân và số hàng đã hết hoặc âm. Tồn vàng theo trọng lượng xem ở Sổ vàng & báo cáo.',
+      side: 'bottom',
+    },
+    {
+      target: 'inventory-filter',
+      title: 'Hàng sắp hết',
+      body: 'Tìm theo tên, lọc danh mục; đánh dấu "Chỉ hàng hết / âm" để biết cần nhập gì.',
+      side: 'bottom',
+    },
+    {
+      target: 'inventory-list',
+      optional: true,
+      title: 'Thẻ kho',
+      body: 'Bấm một dòng để xem thẻ kho: từng lần nhập, bán, kiểm kê, điều chỉnh. Nút Xuất Excel ở trên tải cả bảng tồn.',
+      side: 'top',
+    },
+  ],
+};
+
+const accessoryReports: TourDef = {
+  id: 'reports',
+  title: 'Báo cáo bán phụ kiện',
+  screen: 'Báo cáo',
+  summary: 'Doanh thu, lãi gộp phụ kiện, công nợ khách, đơn hủy; xuất Excel.',
+  routes: ['/reports'],
+  perms: ['reports.view'],
+  steps: [
+    {
+      target: 'reports-tabs',
+      route: '/reports',
+      title: 'Các loại báo cáo',
+      body: 'Doanh thu và lãi gộp của phụ kiện, dịch vụ; công nợ khách hàng; đơn hủy. Số liệu vàng (tồn, sổ vàng, lãi gộp theo tuổi vàng) ở Sổ vàng & báo cáo.',
+      side: 'bottom',
+    },
+    {
+      target: 'reports-filter',
+      optional: true,
+      title: 'Khoảng ngày và cách nhóm',
+      body: 'Chọn hôm nay, tuần, tháng hoặc khoảng tùy ý; nhóm theo ngày, sản phẩm, danh mục, thu ngân hoặc hình thức thanh toán.',
+      side: 'bottom',
+    },
+    {
+      target: 'reports-stats',
+      optional: true,
+      title: 'Số liệu tổng',
+      body: 'Doanh thu thuần, lãi gộp, bán ghi nợ và đơn hủy trong khoảng đã chọn.',
+      side: 'bottom',
+    },
+    {
+      target: 'reports-export',
+      title: 'Xuất Excel / CSV',
+      body: 'Tải báo cáo về máy để gửi kế toán hoặc lưu trữ.',
+      side: 'left',
+    },
+  ],
+};
+
+export const TOURS: TourDef[] = [
+  welcome,
+  storeInfo,
+  goldPrices,
+  items,
+  counter,
+  txns,
+  customers,
+  goldLedger,
+  goldCounts,
+  printing,
+  accessoryProducts,
+  accessoryReceipts,
+  accessoryInventory,
+  accessoryPos,
+  accessorySales,
+  accessoryReports,
+];
 
 /**
  * Hành trình đầy đủ: đi liền mạch qua các màn theo thứ tự nghiệp vụ tiệm vàng
- * (cài đặt tiệm → bảng giá vàng → nhập món vào kho → quầy bán / mua lại / đổi → tra giao dịch → sổ vàng → kiểm kê).
- * Màn người dùng không có quyền thì tự bỏ qua (thu ngân: Tổng quan → Quầy vàng → Giao dịch vàng → Sổ vàng).
+ * (cài đặt tiệm → bảng giá vàng → nhập món vào kho → quầy bán / mua lại / đổi → tra giao dịch → khách hàng → sổ vàng → kiểm kê).
+ * Các màn phụ kiện (Bán phụ kiện, Đơn phụ kiện, Sản phẩm, Nhập hàng, Tồn kho, Báo cáo) có tour riêng qua nút ❓, không nằm trong hành trình.
+ * Màn người dùng không có quyền thì tự bỏ qua (thu ngân: Tổng quan → Quầy vàng → Giao dịch vàng → Khách hàng → Sổ vàng).
  */
 export const FULL_JOURNEY: JourneyDef = {
   id: 'journey-full',
   title: 'Hướng dẫn đầy đủ',
   summary: 'Đi lần lượt qua các màn chính, từ cài đặt tiệm, bảng giá vàng, kho trang sức tới quầy vàng và sổ vàng.',
-  tourIds: ['welcome', 'store-info', 'gold-prices', 'items', 'counter', 'txns', 'gold-ledger', 'gold-counts'],
+  tourIds: ['welcome', 'store-info', 'gold-prices', 'items', 'counter', 'txns', 'customers', 'gold-ledger', 'gold-counts'],
   autoStartRoles: ['admin'],
 };
 export const JOURNEYS: JourneyDef[] = [FULL_JOURNEY];

@@ -155,6 +155,116 @@ const en: Record<string, string> = {
   'In lại phiếu': 'Reprint a slip',
   'Bấm vào một giao dịch để xem chi tiết và in lại phiếu.': 'Click a transaction to see its details and reprint the slip.',
   'Có gì mới': "What's new",
+  // Tour: Khách hàng và các màn phụ kiện
+  'Khách hàng và công nợ': 'Customers and debts',
+  'Tìm khách, xem sổ công nợ và lịch sử mua, thu nợ, thêm khách mới.':
+    'Find customers, view the debt ledger and purchase history, collect debts, add new customers.',
+  'Tìm khách': 'Find a customer',
+  'Gõ tên, số điện thoại hoặc mã khách (không cần dấu). Đánh dấu "Chỉ khách đang nợ" để xem ai còn nợ tiền phụ kiện, dịch vụ.':
+    'Type a name, phone number or customer code (accents optional). Tick "Only customers with debt" to see who still owes for accessories or services.',
+  'Danh sách khách': 'Customer list',
+  'Mỗi dòng có nhóm giá, hạn mức nợ và số đang nợ. Bấm một khách để xem chi tiết; hướng dẫn tự đi tiếp khi chi tiết mở ra.':
+    'Each row shows the price group, credit limit and current debt. Click a customer to see details; the guide moves on when they open.',
+  'Sổ công nợ và thu nợ': 'Debt ledger and collection',
+  'Số đang nợ, hạn mức, sổ công nợ từng lần phát sinh và lịch sử mua hàng. Khách trả nợ thì bấm "Thu nợ" và in phiếu thu.':
+    'Current debt, credit limit, every ledger entry and the purchase history. When the customer pays, click "Collect debt" and print the receipt.',
+  'Thêm khách': 'Add customer',
+  'Tên, số điện thoại, địa chỉ, nhóm giá; quản lý đặt được hạn mức nợ và nợ đầu kỳ. Ở Quầy vàng, khách bán lại vàng cũng cần tên và số điện thoại.':
+    'Name, phone, address, price group; managers can set a credit limit and opening debt. At the gold counter, customers selling gold back also need a name and phone number.',
+  'Bán phụ kiện': 'Accessory sales',
+  'Bán phụ kiện, dịch vụ theo số lượng: tìm hàng, giỏ, khách, thanh toán, in lại.':
+    'Sell accessories and services by quantity: find items, cart, customer, payment, reprint.',
+  'Mở ca trước khi bán': 'Open a shift before selling',
+  'Nhập tiền mặt đang có trong két rồi bấm "Mở ca". Hướng dẫn sẽ tự đi tiếp khi ca đã mở.':
+    'Enter the cash currently in the drawer and click "Open shift". The guide moves on once the shift is open.',
+  'Tìm phụ kiện (F3)': 'Find accessories (F3)',
+  'Màn này dành cho hàng bán theo số lượng: hộp quà, dây, túi, dịch vụ làm sạch... Món vàng có mã tem thì bán ở Quầy vàng. Quét mã vạch hoặc gõ tên rồi Enter.':
+    'This screen is for items sold by quantity: gift boxes, chains, bags, cleaning services... Tagged gold items are sold at the gold counter. Scan a barcode or type a name, then press Enter.',
+  'Giỏ hàng': 'Cart',
+  'Sửa số lượng (+/-), bấm vào đơn giá để giảm giá hoặc sửa giá dòng. F2 tạo đơn mới khi cần phục vụ hai khách cùng lúc.':
+    'Change quantities (+/-), click a unit price to discount or change it. F2 opens a new order when serving two customers at once.',
+  'Chọn khách (F4)': 'Choose customer (F4)',
+  'Gắn khách để bán giá sỉ hoặc ghi nợ. Không chọn = khách lẻ.':
+    'Attach a customer to sell at wholesale price or on credit. None = walk-in customer.',
+  'Thanh toán (F9)': 'Payment (F9)',
+  'Tiền mặt (tự tính tiền thừa), chuyển khoản, thẻ, kết hợp hoặc ghi nợ. Thanh toán xong hóa đơn được in.':
+    'Cash (change is calculated), bank transfer, card, split or on credit. The receipt prints after payment.',
+  'In lại đơn trước (F10)': 'Reprint the last order (F10)',
+  'Khách cần thêm một bản hóa đơn? Bấm đây hoặc F10.':
+    'Customer needs another copy of the receipt? Click here or press F10.',
+  'Đơn phụ kiện': 'Accessory orders',
+  'Tra cứu đơn phụ kiện đã bán, in lại, hủy đơn.': 'Look up accessory orders, reprint, void.',
+  'Tìm đơn': 'Find an order',
+  'Chọn khoảng ngày, gõ số phiếu, tên hoặc số điện thoại khách; lọc đơn hoàn thành hoặc đã hủy. Giao dịch vàng xem ở màn Giao dịch vàng.':
+    'Pick a date range, type the order number, customer name or phone; filter completed or voided orders. Gold transactions are on the Gold transactions screen.',
+  'Danh sách đơn': 'Order list',
+  'Thời gian, khách, thu ngân, tiền ghi nợ và tổng tiền. Bấm một đơn để xem chi tiết; hướng dẫn tự đi tiếp khi chi tiết mở ra.':
+    'Time, customer, cashier, amount on credit and total. Click an order to see details; the guide moves on when they open.',
+  'In lại hoặc hủy đơn': 'Reprint or void',
+  'Xem từng dòng hàng và cách thanh toán. "In lại" in thêm hóa đơn; "Hủy đơn" cần lý do, hàng được hoàn về kho.':
+    'See each line and how it was paid. "Reprint" prints another copy; "Void" needs a reason and returns the goods to stock.',
+  'Sản phẩm phụ kiện': 'Accessory products',
+  'Sản phẩm': 'Products',
+  'Phụ kiện, dịch vụ bán theo số lượng: danh mục, đơn vị, mã vạch, nhập từ Excel.':
+    'Accessories and services sold by quantity: categories, units, barcodes, Excel import.',
+  'Sản phẩm, danh mục, đơn vị': 'Products, categories, units',
+  'Nơi quản lý hàng bán theo số lượng (hộp, túi, dây, dịch vụ). Món vàng, trang sức có mã tem riêng thì nhập ở Kho trang sức.':
+    'Manage items sold by quantity (boxes, bags, chains, services). Gold and jewelry pieces with their own tag go in Jewelry stock.',
+  'Gõ tên (không dấu), mã hàng hoặc quét mã vạch; lọc theo danh mục, đang bán hoặc ngừng bán.':
+    'Type a name (accents optional), item code or scan a barcode; filter by category, active or discontinued.',
+  'Nhập nhiều sản phẩm từ Excel': 'Import many products from Excel',
+  'Tải file mẫu, điền danh sách hàng, xem trước rồi nhập một lần.':
+    'Download the template, fill in your items, preview, then import in one go.',
+  'Thêm sản phẩm': 'Add product',
+  'Bấm "Thêm sản phẩm" để mở form. Hướng dẫn sẽ tự đi tiếp khi form hiện ra.':
+    'Click "Add product" to open the form. The guide moves on when the form appears.',
+  'Thông tin sản phẩm': 'Product details',
+  'Nhập tên, đơn vị cơ bản và giá bán lẻ. Có thể thêm đơn vị quy đổi (Chục = 10 Cái), mỗi đơn vị một mã vạch, giá sỉ. Bấm Lưu khi xong.':
+    'Enter the name, base unit and retail price. You can add conversion units (Ten = 10 Pieces), a barcode per unit and a wholesale price. Click Save when done.',
+  'Nhập hàng phụ kiện': 'Accessory receiving',
+  'Nhập hàng': 'Receiving',
+  'Tạo phiếu nhập phụ kiện từ nhà cung cấp, xác nhận nhập kho, in tem.':
+    'Create accessory receipts from suppliers, confirm into stock, print labels.',
+  'Lọc phiếu nhập': 'Filter receipts',
+  'Xem phiếu nháp, đã nhập kho hoặc đã hủy. Phiếu này chỉ cho phụ kiện; món vàng nhập ở Kho trang sức.':
+    'Show draft, received or cancelled receipts. These are for accessories only; gold items are added in Jewelry stock.',
+  'Danh sách phiếu nhập': 'Receipt list',
+  'Phiếu nháp sửa tiếp được; phiếu đã nhập kho không sửa, chỉ hủy (tồn kho được trả lại). Phiếu đã nhập có nút in tem mã vạch.':
+    'Drafts can still be edited; received receipts cannot, only cancelled (stock is reversed). Received receipts have a button to print barcode labels.',
+  'Tạo phiếu nhập': 'Create receipt',
+  'Bấm "Tạo phiếu nhập" để mở phiếu. Hướng dẫn sẽ tự đi tiếp khi phiếu hiện ra.':
+    'Click "Create receipt" to open one. The guide moves on when it appears.',
+  'Điền phiếu nhập': 'Fill in the receipt',
+  'Chọn nhà cung cấp, thêm hàng, số lượng, giá nhập. "Lưu nháp" để làm tiếp sau; "Xác nhận nhập kho" cộng tồn và tính lại giá vốn bình quân.':
+    'Choose the supplier, add items, quantities and cost prices. "Save draft" to finish later; "Confirm receipt" adds stock and recalculates the average cost.',
+  'Tồn kho phụ kiện': 'Accessory stock',
+  'Tồn kho': 'Stock',
+  'Tồn phụ kiện theo giá vốn, hàng sắp hết, thẻ kho.':
+    'Accessory stock at cost, items running low, stock cards.',
+  'Số mặt hàng, giá trị tồn theo giá vốn bình quân và số hàng đã hết hoặc âm. Tồn vàng theo trọng lượng xem ở Sổ vàng & báo cáo.':
+    'Number of items, stock value at average cost and items out of stock or negative. Gold stock by weight is in Gold ledger & reports.',
+  'Hàng sắp hết': 'Running low',
+  'Tìm theo tên, lọc danh mục; đánh dấu "Chỉ hàng hết / âm" để biết cần nhập gì.':
+    'Search by name, filter by category; tick "Only out of stock / negative" to see what to reorder.',
+  'Thẻ kho': 'Stock card',
+  'Bấm một dòng để xem thẻ kho: từng lần nhập, bán, kiểm kê, điều chỉnh. Nút Xuất Excel ở trên tải cả bảng tồn.':
+    'Click a row to see its stock card: every receipt, sale, stocktake and adjustment. The Export Excel button above downloads the whole stock table.',
+  'Báo cáo bán phụ kiện': 'Accessory sales reports',
+  'Báo cáo': 'Reports',
+  'Doanh thu, lãi gộp phụ kiện, công nợ khách, đơn hủy; xuất Excel.':
+    'Accessory revenue and gross profit, customer debts, voided orders; Excel export.',
+  'Các loại báo cáo': 'Report types',
+  'Doanh thu và lãi gộp của phụ kiện, dịch vụ; công nợ khách hàng; đơn hủy. Số liệu vàng (tồn, sổ vàng, lãi gộp theo tuổi vàng) ở Sổ vàng & báo cáo.':
+    'Revenue and gross profit for accessories and services; customer debts; voided orders. Gold figures (stock, ledger, profit by purity) are in Gold ledger & reports.',
+  'Khoảng ngày và cách nhóm': 'Date range and grouping',
+  'Chọn hôm nay, tuần, tháng hoặc khoảng tùy ý; nhóm theo ngày, sản phẩm, danh mục, thu ngân hoặc hình thức thanh toán.':
+    'Choose today, this week, this month or a custom range; group by day, product, category, cashier or payment method.',
+  'Số liệu tổng': 'Totals',
+  'Doanh thu thuần, lãi gộp, bán ghi nợ và đơn hủy trong khoảng đã chọn.':
+    'Net revenue, gross profit, credit sales and voided orders in the chosen range.',
+  'Xuất Excel / CSV': 'Export to Excel / CSV',
+  'Tải báo cáo về máy để gửi kế toán hoặc lưu trữ.':
+    'Download the report to send to your accountant or keep on file.',
   // Hành trình
   'Hướng dẫn đầy đủ': 'Complete walkthrough',
   'Đi lần lượt qua các màn chính, từ cài đặt tiệm, bảng giá vàng, kho trang sức tới quầy vàng và sổ vàng.':

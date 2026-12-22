@@ -43,7 +43,7 @@ export const apiGet = <T,>(path: string): Promise<T> => api.get<T>(path);
 export const isQuietRoute = (path: string): boolean => path.startsWith('/print/');
 
 /** Màn có nút ❓ đặt sẵn trong giao diện (không dùng nút nổi ở góc). */
-export const INLINE_HELP_ROUTES: string[] = [];
+export const INLINE_HELP_ROUTES: string[] = ['/pos'];
 
 /** Đường dẫn trang Hướng dẫn (đăng ký route trong App.tsx). */
 export const GUIDE_ROUTE = '/guide';

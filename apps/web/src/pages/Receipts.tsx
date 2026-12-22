@@ -25,13 +25,13 @@ export default function Receipts() {
         title={t('Nhập hàng')}
         actions={
           can('inventory.receive') && (
-            <Button onClick={() => setOpen('new')}>
+            <Button data-tour="receipts-new" onClick={() => setOpen('new')}>
               <Plus size={16} /> {t('Tạo phiếu nhập')}
             </Button>
           )
         }
       />
-      <div className="mb-3">
+      <div data-tour="receipts-filter" className="mb-3">
         <Select className="w-48" value={status} onChange={(e) => setStatus(e.target.value)}>
           <option value="">{t('Tất cả trạng thái')}</option>
           <option value="draft">{t('Nháp')}</option>
@@ -39,6 +39,7 @@ export default function Receipts() {
           <option value="cancelled">{t('Đã hủy')}</option>
         </Select>
       </div>
+      <div data-tour="receipts-list">
       <Table
         rows={list.data ?? []}
         rowKey={(r) => r.id}
@@ -52,6 +53,7 @@ export default function Receipts() {
           { key: 'st', header: '', render: (r) => <Badge color={STATUS[r.status]?.[1]}>{STATUS[r.status] ? t(STATUS[r.status]![0]) : r.status}</Badge> },
         ]}
       />
+      </div>
       {open && <ReceiptEditor id={open === 'new' ? null : open} onClose={() => setOpen(null)} />}
     </div>
   );
@@ -186,7 +188,7 @@ function ReceiptEditor({ id, onClose }: { id: string | null; onClose: () => void
         </>
       }
     >
-      <div className="space-y-3">
+      <div data-tour="receipt-form" className="space-y-3">
         <div className="grid gap-3 md:grid-cols-2">
           <Field label={t('Nhà cung cấp')}>
             <Select value={supplierId} onChange={(e) => setSupplierId(e.target.value)} disabled={!editable}>

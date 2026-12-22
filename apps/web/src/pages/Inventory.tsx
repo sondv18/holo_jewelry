@@ -27,12 +27,12 @@ export default function Inventory() {
           </Button>
         }
       />
-      <div className="mb-4 grid grid-cols-3 gap-2 lg:gap-4">
+      <div data-tour="inventory-stats" className="mb-4 grid grid-cols-3 gap-2 lg:gap-4">
         <Stat label={t('Số mặt hàng')} value={list.data?.items.length ?? 0} />
         <Stat label={t('Giá trị tồn (giá vốn bình quân)')} value={money(list.data?.totalValueMinor ?? 0)} />
         <Stat label={t('Hết / âm tồn')} value={list.data?.items.filter((i) => i.qtyMilli <= 0).length ?? 0} tone="red" />
       </div>
-      <div className="mb-3 flex flex-wrap items-center gap-3">
+      <div data-tour="inventory-filter" className="mb-3 flex flex-wrap items-center gap-3">
         <Input className="w-72" placeholder={t('Tìm sản phẩm…')} value={q} onChange={(e) => setQ(e.target.value)} />
         <Select className="w-48" value={cat} onChange={(e) => setCat(e.target.value)}>
           <option value="">{t('Tất cả danh mục')}</option>
@@ -44,6 +44,7 @@ export default function Inventory() {
         </Select>
         <Checkbox checked={onlyLow} onChange={setOnlyLow} label={t('Chỉ hàng hết / âm')} />
       </div>
+      <div data-tour="inventory-list">
       <Table
         rows={list.data?.items ?? []}
         rowKey={(r) => r.variantId}
@@ -58,6 +59,7 @@ export default function Inventory() {
           { key: 'l', header: t('Phát sinh gần nhất'), render: (r) => dt(r.lastMovementAt) },
         ]}
       />
+      </div>
       {card && <StockCard variantId={card.variantId} name={card.name} onClose={() => setCard(null)} />}
     </div>
   );
