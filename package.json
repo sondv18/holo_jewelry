@@ -1,6 +1,6 @@
 {
   "name": "jewelry-holoai",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "private": true,
   "type": "module",
   "description": "HOLO Jewelry - phần mềm quản lý tiệm vàng bạc, trang sức: chạy trên 1 máy Windows hoặc trên máy chủ (VPS)",
