@@ -1,6 +1,6 @@
 ﻿; SPDX-License-Identifier: GPL-3.0-or-later
 ; Bộ cài HOLO Jewelry - cài theo người dùng (không cần quyền Administrator)
-; Build: makensis /DVERSION=0.1.9 /DSRCDIR=..\release\JewelryHoloAI /DOUTFILE=..\release\JewelryHoloAI-0.1.9-Setup.exe JewelryHoloAI.nsi
+; Build: makensis /DVERSION=0.1.10 /DSRCDIR=..\release\JewelryHoloAI /DOUTFILE=..\release\JewelryHoloAI-0.1.10-Setup.exe JewelryHoloAI.nsi
 Unicode true
 ManifestDPIAware true
 RequestExecutionLevel user
